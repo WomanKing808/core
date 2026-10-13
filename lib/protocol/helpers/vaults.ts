@@ -38,7 +38,12 @@ import {
 import { ether } from "../../units";
 import { LoadedContract, ProtocolContext } from "../types";
 
-import { report, waitNextAvailableReportTime } from "./accounting";
+import {
+  ensureFirstPostMigrationReport,
+  normalizeWithdrawalVaultBaseline,
+  reportWithoutClActivation,
+  waitNextAvailableReportTime,
+} from "./accounting";
 
 const VAULT_NODE_OPERATOR_FEE = 3_00n; // 3% node operator fee
 const DEFAULT_CONFIRM_EXPIRY = days(7n);
@@ -204,7 +209,7 @@ export async function autofillRoles(
  * Sets up the protocol with a maximum external ratio
  */
 export async function setupLidoForVaults(ctx: ProtocolContext) {
-  const { lido, acl } = ctx.contracts;
+  const { lido, acl, hashConsensus, lazyOracle } = ctx.contracts;
 
   if ((await lido.getMaxExternalRatioBP()) < 20_00n) {
     const agentSigner = await ctx.getSigner("agent");
@@ -216,9 +221,31 @@ export async function setupLidoForVaults(ctx: ProtocolContext) {
     log.success("Setting max external ratio to 20%");
   }
 
-  // we need a report to initialize LazyOracle timestamp after the upgrade
-  // if we are running tests in the mainnet fork environment
-  await report(ctx);
+  // Initialize LazyOracle timestamp after the upgrade without activating
+  // existing CL pending validators from the migrated state.
+  await ensureFirstPostMigrationReport(ctx);
+
+  // A live fork can start after HashConsensus enters a new frame but before
+  // AccountingOracle reports it. LazyOracle is one frame behind in that window.
+  // Vault tests then advance another frame and can revert with VaultReportStale,
+  // so synchronize the fixture with the current consensus frame first.
+  const currentRefSlot = (await hashConsensus.getCurrentFrame()).refSlot;
+  const [, latestVaultReportRefSlot] = await lazyOracle.latestReportData();
+
+  if (latestVaultReportRefSlot < currentRefSlot) {
+    await reportWithoutClActivation(ctx, {
+      waitNextReportTime: false,
+      reportBurner: false,
+      reportElVault: false,
+      reportWithdrawalsVault: true,
+      skipWithdrawals: true,
+    });
+  }
+
+  const [, fixtureVaultReportRefSlot] = await lazyOracle.latestReportData();
+  expect(fixtureVaultReportRefSlot).to.equal(currentRefSlot, "Vault fixture report is not from the current frame");
+
+  await normalizeWithdrawalVaultBaseline(ctx, 0n);
 }
 
 export type VaultReportItem = {

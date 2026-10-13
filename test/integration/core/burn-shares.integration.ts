@@ -5,7 +5,13 @@ import { ethers } from "hardhat";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
 import { ether, impersonate, log } from "lib";
-import { getProtocolContext, handleOracleReport, ProtocolContext } from "lib/protocol";
+import {
+  ensureFirstPostMigrationReport,
+  getProtocolContext,
+  normalizeWithdrawalVaultBaseline,
+  ProtocolContext,
+  reportWithoutClActivation,
+} from "lib/protocol";
 
 import { bailOnFailure, Snapshot } from "test/suite";
 
@@ -35,10 +41,17 @@ describe("Scenario: Burn Shares", () => {
   it("Should allow stranger to submit ETH", async () => {
     const { lido } = ctx.contracts;
 
+    await ensureFirstPostMigrationReport(ctx);
+    await normalizeWithdrawalVaultBaseline(ctx, 0n);
+
+    // The stranger is a well-known hardhat account that may already hold stETH on a live fork,
+    // so check the balance delta rather than the absolute value.
+    const stEthBefore = await lido.balanceOf(stranger.address);
+
     await lido.connect(stranger).submit(ZeroAddress, { value: amount });
 
-    const stEthBefore = await lido.balanceOf(stranger.address);
-    expect(stEthBefore).to.be.approximately(amount, 10n, "Incorrect stETH balance after submit");
+    const stEthAfter = await lido.balanceOf(stranger.address);
+    expect(stEthAfter - stEthBefore).to.be.approximately(amount, 10n, "Incorrect stETH balance after submit");
 
     sharesToBurn = await lido.sharesOf(stranger.address);
     internalEth = (await lido.totalSupply()) - (await lido.getExternalEther());
@@ -66,16 +79,11 @@ describe("Scenario: Burn Shares", () => {
     const accountingSigner = await impersonate(accounting.address, ether("1"));
     await burner.connect(accountingSigner).requestBurnSharesForCover(stranger, sharesToBurn);
 
-    const { beaconValidators, beaconBalance } = await lido.getBeaconStat();
-
-    await handleOracleReport(ctx, {
-      beaconValidators,
-      clBalance: beaconBalance,
+    await reportWithoutClActivation(ctx, {
       sharesRequestedToBurn: sharesToBurn,
-      withdrawalVaultBalance: 0n,
-      elRewardsVaultBalance: 0n,
-      vaultsDataTreeRoot: ethers.ZeroHash,
-      vaultsDataTreeCid: "",
+      reportElVault: false,
+      reportWithdrawalsVault: false,
+      skipWithdrawals: true,
     });
 
     const sharesToBurnAfter = await lido.sharesOf(stranger.address);

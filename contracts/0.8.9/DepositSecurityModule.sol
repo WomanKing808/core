@@ -1,15 +1,12 @@
-// SPDX-FileCopyrightText: 2023 Lido <info@lido.fi>
+// SPDX-FileCopyrightText: 2026 Lido <info@lido.fi>
 // SPDX-License-Identifier: GPL-3.0
 
 /* See contracts/COMPILERS.md */
 pragma solidity 0.8.9;
 
-import {ECDSA} from "../common/lib/ECDSA.sol";
-
-interface ILido {
-    function deposit(uint256 _maxDepositsCount, uint256 _stakingModuleId, bytes calldata _depositCalldata) external;
-    function canDeposit() external view returns (bool);
-}
+import {IERC1271} from "@openzeppelin/contracts-v4.4/interfaces/IERC1271.sol";
+import {SignatureChecker} from "@openzeppelin/contracts-v4.4/utils/cryptography/SignatureChecker.sol";
+import {ERC165Checker} from "@openzeppelin/contracts-v4.4/utils/introspection/ERC165Checker.sol";
 
 interface IDepositContract {
     function get_deposit_root() external view returns (bytes32 rootHash);
@@ -17,16 +14,14 @@ interface IDepositContract {
 
 interface IStakingRouter {
     function getStakingModuleMinDepositBlockDistance(uint256 _stakingModuleId) external view returns (uint256);
-    function getStakingModuleMaxDepositsPerBlock(uint256 _stakingModuleId) external view returns (uint256);
-    function getStakingModuleIsActive(uint256 _stakingModuleId) external view returns (bool);
     function getStakingModuleNonce(uint256 _stakingModuleId) external view returns (uint256);
     function getStakingModuleLastDepositBlock(uint256 _stakingModuleId) external view returns (uint256);
-    function hasStakingModule(uint256 _stakingModuleId) external view returns (bool);
     function decreaseStakingModuleVettedKeysCountByNodeOperator(
         uint256 _stakingModuleId,
         bytes calldata _nodeOperatorIds,
         bytes calldata _vettedSigningKeysCounts
     ) external;
+    function deposit(uint256 _stakingModuleId, bytes calldata _depositCalldata) external;
 }
 
 /**
@@ -34,12 +29,9 @@ interface IStakingRouter {
  * @dev The contract represents a security module for handling deposits.
  */
 contract DepositSecurityModule {
-    /**
-     * @dev Short ECDSA signature as defined in https://eips.ethereum.org/EIPS/eip-2098.
-     */
-    struct Signature {
-        bytes32 r;
-        bytes32 vs;
+    struct GuardianSignature {
+        address guardian;
+        bytes signature;
     }
 
     event OwnerChanged(address newValue);
@@ -57,9 +49,9 @@ contract DepositSecurityModule {
     error NotAnOwner(address caller);
     error InvalidSignature();
     error SignaturesNotSorted();
+    error GuardianDoesNotSupportERC1271();
     error DepositNoQuorum();
     error DepositRootChanged();
-    error DepositInactiveModule();
     error DepositTooFrequent();
     error DepositUnexpectedBlockHash();
     error DepositsArePaused();
@@ -72,7 +64,15 @@ contract DepositSecurityModule {
     error ZeroParameter(string parameter);
 
     /// @notice Represents the code version to help distinguish contract interfaces.
-    uint256 public constant VERSION = 3;
+    uint256 public constant VERSION = 5;
+
+    /// @dev Byte length of one packed node operator id (uint64) in `nodeOperatorIds`.
+    ///      Must match the packing expected by StakingRouter.decreaseStakingModuleVettedKeysCountByNodeOperator.
+    uint256 internal constant NODE_OPERATOR_ID_LENGTH = 8;
+
+    /// @dev Byte length of one packed vetted signing keys count (uint128) in `vettedSigningKeysCounts`.
+    ///      Must match the packing expected by StakingRouter.decreaseStakingModuleVettedKeysCountByNodeOperator.
+    uint256 internal constant VETTED_KEYS_COUNT_LENGTH = 16;
 
     /// @notice Prefix for the message signed by guardians to attest a deposit.
     bytes32 public immutable ATTEST_MESSAGE_PREFIX;
@@ -81,7 +81,6 @@ contract DepositSecurityModule {
     /// @notice Prefix for the message signed by guardians to unvet signing keys.
     bytes32 public immutable UNVET_MESSAGE_PREFIX;
 
-    ILido public immutable LIDO;
     IStakingRouter public immutable STAKING_ROUTER;
     IDepositContract public immutable DEPOSIT_CONTRACT;
 
@@ -106,17 +105,14 @@ contract DepositSecurityModule {
      * Sets the last deposit block to the current block number.
      */
     constructor(
-        address _lido,
         address _depositContract,
         address _stakingRouter,
         uint256 _pauseIntentValidityPeriodBlocks,
         uint256 _maxOperatorsPerUnvetting
     ) {
-        if (_lido == address(0)) revert ZeroAddress("_lido");
         if (_depositContract == address(0)) revert ZeroAddress("_depositContract");
         if (_stakingRouter == address(0)) revert ZeroAddress("_stakingRouter");
 
-        LIDO = ILido(_lido);
         STAKING_ROUTER = IStakingRouter(_stakingRouter);
         DEPOSIT_CONTRACT = IDepositContract(_depositContract);
 
@@ -308,7 +304,7 @@ contract DepositSecurityModule {
      * Reverts if any of the addresses is already a guardian or is zero.
      */
     function addGuardians(address[] memory addresses, uint256 newQuorum) external onlyOwner {
-        for (uint256 i = 0; i < addresses.length; ) {
+        for (uint256 i = 0; i < addresses.length;) {
             _addGuardian(addresses[i]);
 
             unchecked {
@@ -321,6 +317,9 @@ contract DepositSecurityModule {
     function _addGuardian(address _newGuardian) internal {
         if (_newGuardian == address(0)) revert ZeroAddress("_newGuardian");
         if (_isGuardian(_newGuardian)) revert DuplicateAddress(_newGuardian);
+        if (!ERC165Checker.supportsInterface(_newGuardian, type(IERC1271).interfaceId)) {
+            revert GuardianDoesNotSupportERC1271();
+        }
         guardians.push(_newGuardian);
         guardianIndicesOneBased[_newGuardian] = guardians.length;
         emit GuardianAdded(_newGuardian);
@@ -367,9 +366,9 @@ contract DepositSecurityModule {
      * The signature, if present, must be produced for the keccak256 hash of the following
      * message (each component taking 32 bytes):
      *
-     * | PAUSE_MESSAGE_PREFIX | blockNumber |
+     * | PAUSE_MESSAGE_PREFIX | guardian | blockNumber |
      */
-    function pauseDeposits(uint256 blockNumber, Signature memory sig) external {
+    function pauseDeposits(uint256 blockNumber, GuardianSignature calldata sig) external {
         /// @dev In case of an emergency function `pauseDeposits` is supposed to be called
         /// by all guardians. Thus only the first call will do the actual change. But
         /// the other calls would be OK operations from the point of view of protocol’s logic.
@@ -377,13 +376,10 @@ contract DepositSecurityModule {
         if (isDepositsPaused) return;
 
         address guardianAddr = msg.sender;
-        int256 guardianIndex = _getGuardianIndex(msg.sender);
-
-        if (guardianIndex == -1) {
-            bytes32 msgHash = keccak256(abi.encodePacked(PAUSE_MESSAGE_PREFIX, blockNumber));
-            guardianAddr = ECDSA.recover(msgHash, sig.r, sig.vs);
-            guardianIndex = _getGuardianIndex(guardianAddr);
-            if (guardianIndex == -1) revert InvalidSignature();
+        if (!_isGuardian(msg.sender)) {
+            guardianAddr = sig.guardian;
+            bytes32 msgHash = keccak256(abi.encodePacked(PAUSE_MESSAGE_PREFIX, guardianAddr, blockNumber));
+            if (!_isValidGuardianSignature(guardianAddr, msgHash, sig.signature)) revert InvalidSignature();
         }
 
         if (block.number - blockNumber > pauseIntentValidityPeriodBlocks) revert PauseIntentExpired();
@@ -401,36 +397,6 @@ contract DepositSecurityModule {
         if (!isDepositsPaused) revert DepositsNotPaused();
         isDepositsPaused = false;
         emit DepositsUnpaused();
-    }
-
-    /**
-     * @notice Returns whether LIDO.deposit() can be called, given that the caller
-     * will provide guardian attestations of non-stale deposit root and nonce,
-     * and the number of such attestations will be enough to reach the quorum.
-     *
-     * @param stakingModuleId The ID of the staking module.
-     * @return canDeposit Whether a deposit can be made.
-     * @dev Returns true if all of the following conditions are met:
-     *   - deposits are not paused;
-     *   - the staking module is active;
-     *   - the guardian quorum is not set to zero;
-     *   - the deposit distance is greater than the minimum required;
-     *   - LIDO.canDeposit() returns true.
-     */
-    function canDeposit(uint256 stakingModuleId) external view returns (bool) {
-        if (!STAKING_ROUTER.hasStakingModule(stakingModuleId)) return false;
-
-        bool isModuleActive = STAKING_ROUTER.getStakingModuleIsActive(stakingModuleId);
-        bool isDepositDistancePassed = _isMinDepositDistancePassed(stakingModuleId);
-        bool isLidoCanDeposit = LIDO.canDeposit();
-
-        return (
-            !isDepositsPaused
-            && isModuleActive
-            && quorum > 0
-            && isDepositDistancePassed
-            && isLidoCanDeposit
-        );
     }
 
     /**
@@ -462,18 +428,18 @@ contract DepositSecurityModule {
         /// guardian to react and pause deposits to all modules.
         uint256 lastDepositToModuleBlock = STAKING_ROUTER.getStakingModuleLastDepositBlock(stakingModuleId);
         uint256 minDepositBlockDistance = STAKING_ROUTER.getStakingModuleMinDepositBlockDistance(stakingModuleId);
-        uint256 maxLastDepositBlock = lastDepositToModuleBlock >= lastDepositBlock ? lastDepositToModuleBlock : lastDepositBlock;
+        uint256 maxLastDepositBlock =
+            lastDepositToModuleBlock >= lastDepositBlock ? lastDepositToModuleBlock : lastDepositBlock;
         return block.number - maxLastDepositBlock >= minDepositBlockDistance;
     }
 
     /**
-     * @notice Calls LIDO.deposit(maxDepositsPerBlock, stakingModuleId, depositCalldata).
+     * @notice Calls STAKING_ROUTER.deposit(stakingModuleId, "").
      * @param blockNumber The block number at which the deposit intent was created.
      * @param blockHash The block hash at which the deposit intent was created.
      * @param depositRoot The deposit root hash.
      * @param stakingModuleId The ID of the staking module.
      * @param nonce The nonce of the staking module.
-     * @param depositCalldata The calldata for the deposit.
      * @param sortedGuardianSignatures The list of guardian signatures ascendingly sorted by address.
      * @dev Reverts if any of the following is true:
      *   - onchain deposit root is different from the provided one;
@@ -489,7 +455,7 @@ contract DepositSecurityModule {
      * Signatures must be sorted in ascending order by address of the guardian. Each signature must
      * be produced for the keccak256 hash of the following message (each component taking 32 bytes):
      *
-     * | ATTEST_MESSAGE_PREFIX | blockNumber | blockHash | depositRoot | stakingModuleId | nonce |
+     * | ATTEST_MESSAGE_PREFIX | guardian | blockNumber | blockHash | depositRoot | stakingModuleId | nonce |
      */
     function depositBufferedEther(
         uint256 blockNumber,
@@ -497,27 +463,26 @@ contract DepositSecurityModule {
         bytes32 depositRoot,
         uint256 stakingModuleId,
         uint256 nonce,
-        bytes calldata depositCalldata,
-        Signature[] calldata sortedGuardianSignatures
+        GuardianSignature[] calldata sortedGuardianSignatures
     ) external {
         /// @dev The first most likely reason for the signature to go stale
-        bytes32 onchainDepositRoot = IDepositContract(DEPOSIT_CONTRACT).get_deposit_root();
+        bytes32 onchainDepositRoot = DEPOSIT_CONTRACT.get_deposit_root();
         if (depositRoot != onchainDepositRoot) revert DepositRootChanged();
 
         /// @dev The second most likely reason for the signature to go stale
         uint256 onchainNonce = STAKING_ROUTER.getStakingModuleNonce(stakingModuleId);
         if (nonce != onchainNonce) revert ModuleNonceChanged();
 
-        if (quorum == 0 || sortedGuardianSignatures.length < quorum) revert DepositNoQuorum();
-        if (!STAKING_ROUTER.getStakingModuleIsActive(stakingModuleId)) revert DepositInactiveModule();
+        uint256 _quorum = quorum;
+        if (_quorum == 0 || sortedGuardianSignatures.length < _quorum) revert DepositNoQuorum();
         if (!_isMinDepositDistancePassed(stakingModuleId)) revert DepositTooFrequent();
         if (blockHash == bytes32(0) || blockhash(blockNumber) != blockHash) revert DepositUnexpectedBlockHash();
         if (isDepositsPaused) revert DepositsArePaused();
 
         _verifyAttestSignatures(depositRoot, blockNumber, blockHash, stakingModuleId, nonce, sortedGuardianSignatures);
 
-        uint256 maxDepositsPerBlock = STAKING_ROUTER.getStakingModuleMaxDepositsPerBlock(stakingModuleId);
-        LIDO.deposit(maxDepositsPerBlock, stakingModuleId, depositCalldata);
+        // Call StakingRouter instead of Lido - SR will pull ETH from Lido
+        STAKING_ROUTER.deposit(stakingModuleId, "");
 
         _setLastDepositBlock(block.number);
     }
@@ -528,25 +493,41 @@ contract DepositSecurityModule {
         bytes32 blockHash,
         uint256 stakingModuleId,
         uint256 nonce,
-        Signature[] memory sigs
+        GuardianSignature[] calldata sigs
     ) internal view {
-        bytes32 msgHash = keccak256(
-            abi.encodePacked(ATTEST_MESSAGE_PREFIX, blockNumber, blockHash, depositRoot, stakingModuleId, nonce)
-        );
+        address prevGuardian;
 
-        address prevSignerAddr;
-        address signerAddr;
+        for (uint256 i = 0; i < sigs.length;) {
+            GuardianSignature calldata sig = sigs[i];
+            address guardian = sig.guardian;
+            if (guardian <= prevGuardian) revert SignaturesNotSorted();
 
-        for (uint256 i = 0; i < sigs.length; ) {
-            signerAddr = ECDSA.recover(msgHash, sigs[i].r, sigs[i].vs);
-            if (!_isGuardian(signerAddr)) revert InvalidSignature();
-            if (signerAddr <= prevSignerAddr) revert SignaturesNotSorted();
-            prevSignerAddr = signerAddr;
+            bytes32 msgHash = keccak256(
+                abi.encodePacked(
+                    ATTEST_MESSAGE_PREFIX,
+                    guardian,
+                    blockNumber,
+                    blockHash,
+                    depositRoot,
+                    stakingModuleId,
+                    nonce
+                )
+            );
+            if (!_isValidGuardianSignature(guardian, msgHash, sig.signature)) revert InvalidSignature();
+            prevGuardian = guardian;
 
             unchecked {
                 ++i;
             }
         }
+    }
+
+    function _isValidGuardianSignature(
+        address guardian,
+        bytes32 msgHash,
+        bytes calldata signature
+    ) internal view returns (bool) {
+        return _isGuardian(guardian) && SignatureChecker.isValidSignatureNow(guardian, msgHash, signature);
     }
 
     /**
@@ -568,7 +549,7 @@ contract DepositSecurityModule {
      *
      * The signature, if present, must be produced for the keccak256 hash of the following message:
      *
-     * | UNVET_MESSAGE_PREFIX | blockNumber | blockHash | stakingModuleId | nonce | nodeOperatorIds | vettedSigningKeysCounts |
+     * | UNVET_MESSAGE_PREFIX | guardian | blockNumber | blockHash | stakingModuleId | nonce | nodeOperatorIds | vettedSigningKeysCounts |
      */
     function unvetSigningKeys(
         uint256 blockNumber,
@@ -577,32 +558,32 @@ contract DepositSecurityModule {
         uint256 nonce,
         bytes calldata nodeOperatorIds,
         bytes calldata vettedSigningKeysCounts,
-        Signature calldata sig
+        GuardianSignature calldata sig
     ) external {
         /// @dev The most likely reason for the signature to go stale
         uint256 onchainNonce = STAKING_ROUTER.getStakingModuleNonce(stakingModuleId);
         if (nonce != onchainNonce) revert ModuleNonceChanged();
 
-        uint256 nodeOperatorsCount = nodeOperatorIds.length / 8;
+        uint256 nodeOperatorsCount = nodeOperatorIds.length / NODE_OPERATOR_ID_LENGTH;
 
         if (
-            nodeOperatorIds.length % 8 != 0 ||
-            vettedSigningKeysCounts.length % 16 != 0 ||
-            vettedSigningKeysCounts.length / 16 != nodeOperatorsCount ||
+            nodeOperatorIds.length % NODE_OPERATOR_ID_LENGTH != 0 ||
+            vettedSigningKeysCounts.length % VETTED_KEYS_COUNT_LENGTH != 0 ||
+            vettedSigningKeysCounts.length / VETTED_KEYS_COUNT_LENGTH != nodeOperatorsCount ||
             nodeOperatorsCount > maxOperatorsPerUnvetting
         ) {
             revert UnvetPayloadInvalid();
         }
 
         address guardianAddr = msg.sender;
-        int256 guardianIndex = _getGuardianIndex(msg.sender);
-
-        if (guardianIndex == -1) {
+        if (!_isGuardian(msg.sender)) {
+            guardianAddr = sig.guardian;
             bytes32 msgHash = keccak256(
                 // slither-disable-start encode-packed-collision
                 // values with a dynamic type checked earlier
                 abi.encodePacked(
                     UNVET_MESSAGE_PREFIX,
+                    guardianAddr,
                     blockNumber,
                     blockHash,
                     stakingModuleId,
@@ -612,17 +593,13 @@ contract DepositSecurityModule {
                 )
                 // slither-disable-end encode-packed-collision
             );
-            guardianAddr = ECDSA.recover(msgHash, sig.r, sig.vs);
-            guardianIndex = _getGuardianIndex(guardianAddr);
-            if (guardianIndex == -1) revert InvalidSignature();
+            if (!_isValidGuardianSignature(guardianAddr, msgHash, sig.signature)) revert InvalidSignature();
         }
 
         if (blockHash == bytes32(0) || blockhash(blockNumber) != blockHash) revert UnvetUnexpectedBlockHash();
 
         STAKING_ROUTER.decreaseStakingModuleVettedKeysCountByNodeOperator(
-            stakingModuleId,
-            nodeOperatorIds,
-            vettedSigningKeysCounts
+            stakingModuleId, nodeOperatorIds, vettedSigningKeysCounts
         );
     }
 }

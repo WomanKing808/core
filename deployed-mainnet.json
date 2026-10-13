@@ -11,7 +11,7 @@
     },
     "implementation": {
       "contract": "contracts/0.8.9/Accounting.sol",
-      "address": "0xd43a3E984071F40d5d840f60708Af0e9526785df",
+      "address": "0x3aa937Ac2ab89CDd363EdC6b5A4d4A42dF5bc043",
       "constructorArgs": ["0xC1d0b3DE6792Bf6b4b37EccdcC24e45978Cfd2Eb", "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"]
     }
   },
@@ -31,7 +31,7 @@
     },
     "implementation": {
       "contract": "contracts/0.8.9/oracle/AccountingOracle.sol",
-      "address": "0x1455B96780A93e08abFE41243Db92E2fCbb0141c",
+      "address": "0xe4f03D1107d1905B6F2A28FCb6Af221E0CE19136",
       "constructorArgs": ["0xC1d0b3DE6792Bf6b4b37EccdcC24e45978Cfd2Eb", 12, 1606824023]
     }
   },
@@ -113,7 +113,7 @@
     },
     "implementation": {
       "contract": "contracts/0.4.24/Lido.sol",
-      "address": "0x6ca84080381E43938476814be61B779A8bB6a600",
+      "address": "0x028271E30a695c0527A0C50cA30603feD004cDb0",
       "constructorArgs": []
     },
     "aragonApp": {
@@ -234,6 +234,11 @@
     }
   },
   "aragonIDAddress": "0x546aa2eae2514494eeadb7bbb35243348983c59d",
+  "beaconChainDepositor": {
+    "contract": "contracts/0.8.25/lib/BeaconChainDepositor.sol",
+    "address": "0xf98AC162eAB766bDB9507c3584c00C535B8F6216",
+    "constructorArgs": []
+  },
   "burner": {
     "proxy": {
       "contract": "contracts/0.8.9/proxy/OssifiableProxy.sol",
@@ -250,11 +255,75 @@
       "constructorArgs": ["0xC1d0b3DE6792Bf6b4b37EccdcC24e45978Cfd2Eb", "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"]
     }
   },
+  "chainId": 1,
   "chainSpec": {
     "depositContractAddress": "0x00000000219ab540356cBB839Cbe05303d7705Fa",
     "slotsPerEpoch": 32,
     "secondsPerSlot": 12,
     "genesisTime": 1606824023
+  },
+  "circuitBreaker": {
+    "address": "0x6019CB557978296BA3C08a7B73225C0975DFB2F7",
+    "constructorArgs": {
+      "admin": "0x3e40D73EB977Dc6a537aF587D48316feE66E9C8c",
+      "initialHeartbeatInterval": 31536000,
+      "initialPauseDuration": 1814400,
+      "maxHeartbeatInterval": 94608000,
+      "maxPauseDuration": 5184000,
+      "minHeartbeatInterval": 2592000,
+      "minPauseDuration": 432000
+    }
+  },
+  "consolidationBus": {
+    "proxy": {
+      "contract": "contracts/0.8.9/proxy/OssifiableProxy.sol",
+      "address": "0xd907CE33B4Be423823d1CFFe80BD147E8b8554C8",
+      "constructorArgs": [
+        "0xFfDe8Acab9D7037f29198Ad03ad6d05bac8B0a2E",
+        "0x3e40D73EB977Dc6a537aF587D48316feE66E9C8c",
+        "0x4ec81af100000000000000000000000057cc953d3d27e7e8bad04566bfd4cd416c3b085500000000000000000000000000000000000000000000000000000000000000c8000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000015180"
+      ]
+    },
+    "implementation": {
+      "contract": "contracts/0.8.25/consolidation/ConsolidationBus.sol",
+      "address": "0xFfDe8Acab9D7037f29198Ad03ad6d05bac8B0a2E",
+      "constructorArgs": ["0x17be979344f2c2cC806229a532D92f8742C10462"]
+    }
+  },
+  "consolidationGateway": {
+    "contract": "contracts/0.8.25/consolidation/ConsolidationGateway.sol",
+    "address": "0x17be979344f2c2cC806229a532D92f8742C10462",
+    "constructorArgs": [
+      "0x57Cc953D3d27E7E8bAd04566bfd4Cd416c3B0855",
+      "0xC1d0b3DE6792Bf6b4b37EccdcC24e45978Cfd2Eb",
+      2900,
+      1,
+      30,
+      "0x0000000000000000000000000000000000000000000000000096000000000028",
+      "0x0000000000000000000000000000000000000000000000000096000000000028",
+      0
+    ]
+  },
+  "consolidationMigrator": {
+    "proxy": {
+      "contract": "contracts/0.8.9/proxy/OssifiableProxy.sol",
+      "address": "0x9Dc70b5A4f4F5E4AF9058C983D560564F031f1D7",
+      "constructorArgs": [
+        "0x6Fb4c152F092373dD71f0C07C83c1E77406599aB",
+        "0x3e40D73EB977Dc6a537aF587D48316feE66E9C8c",
+        "0xc4d66de800000000000000000000000057cc953d3d27e7e8bad04566bfd4cd416c3b0855"
+      ]
+    },
+    "implementation": {
+      "contract": "contracts/0.8.25/consolidation/ConsolidationMigrator.sol",
+      "address": "0x6Fb4c152F092373dD71f0C07C83c1E77406599aB",
+      "constructorArgs": [
+        "0xFdDf38947aFB03C621C71b06C9C70bce73f12999",
+        "0xd907CE33B4Be423823d1CFFe80BD147E8b8554C8",
+        1,
+        4
+      ]
+    }
   },
   "createAppReposTx": "0xf48cb21c6be021dd18bd8e02ce89ac7b924245b859f0a8b7c47e88a39016ed41",
   "daoAragonId": "lido-dao",
@@ -287,14 +356,133 @@
       "0xC1d0b3DE6792Bf6b4b37EccdcC24e45978Cfd2Eb"
     ]
   },
+  "delegationFactory": {
+    "address": "0xD990770eB2B4b6062EDdB06892fF179C693b46e6",
+    "runtimeCodeHash": "0x0898ad72098301345c44103c8aca22cd8a0a02a339bffe222c6487ec25ff3591",
+    "repository": "https://github.com/lidofinance/execution-delegation-framework.git",
+    "ref": "557299104ad3eb1a74198933bd016328c490e276",
+    "delegationContracts": {
+      "lido-dev-team": {
+        "address": "0x915F0Fa50E1af761B113b41c79ab33Bf4734C36E",
+        "owner": "0x2E6e175F57D7a18b3CA5490844034600FC18EF83",
+        "delegate": "0x5ecf14e7a3831D44e2F7d4542Ba98C6c96E47420",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0x46a3f2e13ebb9ff53d4ae49f460c52fcf1213793c6fa60849f6fd595cc90db09"
+      },
+      "p2p": {
+        "address": "0xe387Ba1d5C9f6306eCe9ac949C7fB6233dD5411E",
+        "owner": "0x1E8518cd5835B6775F902e1451a3Dd7b02EB3e8A",
+        "delegate": "0xAEbd3E0c29111C02166FB2d560f7158a6ccE6841",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0x4a75c94b356c64241dea7252089f7bb3a557b44a6a615c17db7cb25eae827e5c"
+      },
+      "staking-facilities": {
+        "address": "0x35506190Ca6df385aA6Bc4a970646dd4f49426c1",
+        "owner": "0x3d49967d09637B83E465Cc32b1C5d968e3d34eA8",
+        "delegate": "0x06d6c4F26354aA1426c0Abd79A5f18A5d5fF684f",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0x9127ec398c753b1ac3565b4b1c79d61ec35eb37856d15281a270adb128bda876"
+      },
+      "blockscape": {
+        "address": "0xDc1579636686C082fc3b00B9EB25259A110D0C44",
+        "owner": "0xFcBC1BB96b3F521fe7BFD1E2E309eC032F078fDE",
+        "delegate": "0x6aF45f506fD171994D26d014Fc079137532Db219",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0x1df72bae32352508f084c3818b72905aece6fb426e44ed6a549b7ffbb551b63d"
+      },
+      "stakefish": {
+        "address": "0x031E597BcF680f1f2293b119b4b2B14096B15497",
+        "owner": "0xaB61339Cb8A5BBED2dEaC4D2c6E71B912919aBdB",
+        "delegate": "0xA4512893C5B8BCD8E7AE1cAa56b8402951720D14",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0xe4bab4398f923579cc5e6cc6a57dc803d31fd402dc0ae772c26c996d8ee0e259"
+      },
+      "stakely": {
+        "address": "0x6A22d74a816662078f2371A7138E7614874cd61d",
+        "owner": "0xce0F8F5019856D79840F9463b5D05c44c7d9B791",
+        "delegate": "0xc04c1979e37e53FD21E40bd089D311EEfFdb4E00",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0xa3a98836267e83dca0cd885e4487e2caea164622512fe0ab4879341b22399cea"
+      },
+      "depositor-bot": {
+        "address": "0x6Aa249bA53A3abcaC52F91146583B3eE2Ee4C7F5",
+        "owner": "0x2E6e175F57D7a18b3CA5490844034600FC18EF83",
+        "delegate": "0x2df4013EF30b09100A027192E700114cD0D13900",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0x46a3f2e13ebb9ff53d4ae49f460c52fcf1213793c6fa60849f6fd595cc90db09"
+      },
+      "oracle-member-01": {
+        "address": "0xE75A431A98487DC69A14Bdd13d858E3238e9C1b3",
+        "owner": "0x772E9D0387671Ce641f17FD1fCFB3a9cE8ED05fB",
+        "delegate": "0x5595033F304217aFDB8ffB35E42C22B72184730b",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0xfa9e481ba85fd64689081b8512c6cd5d8be5f4a9e0583c966a0b40c51feeb3d3"
+      },
+      "oracle-member-02": {
+        "address": "0xc77d0Bf3AA4778E36a89CDC8bbc9c34d8060637d",
+        "owner": "0x84225B558e224dc6C38f4eda1d3591fE6b5E34aa",
+        "delegate": "0x82A821E8a2585D1AC8f346BE7Da6995490d21Ca6",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0xb8b55cfe3617fd6a463c1e3d25b30cb722ba1f472aff4fd9784f4cae8559253e"
+      },
+      "oracle-member-03": {
+        "address": "0xc7442d4d8F3FfEa0fA4a18Ad3062c8137cE21749",
+        "owner": "0x035AcCF7E230f32028a1134134A035dda567C86e",
+        "delegate": "0x7abC999C7E1f22a7E12b2A1024bC17676FE18b4b",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0x66db96aa7e7e8a80298ef9cd30a114a20a6704e3ccf4885e4e89105eb839dbf3"
+      },
+      "oracle-member-04": {
+        "address": "0x56B3eA8016Da18C6E8CD8135492d242F0dE0DBBC",
+        "owner": "0x6057526Da2Dc9Bd23a3C6F1b15C74De2D7593378",
+        "delegate": "0x5416CAAb6f37BF81cb2dc7ce0a363AfB9DD92d57",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0x91c0c609df951e9a9e17b16c09a98fbf20f048a5f0775805b4bb319c076ba932"
+      },
+      "oracle-member-05": {
+        "address": "0x4E3F2DEeb59eB9a205D82D17647b3e56422e0FEe",
+        "owner": "0x1E8518cd5835B6775F902e1451a3Dd7b02EB3e8A",
+        "delegate": "0x565F04cB319EC2295E1fcbBbe5F708687FFcCE75",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0x4a75c94b356c64241dea7252089f7bb3a557b44a6a615c17db7cb25eae827e5c"
+      },
+      "oracle-member-06": {
+        "address": "0xd524101C3c40f71Fce7B9312D299603880a06Bdb",
+        "owner": "0x48D10eaec45e330003E62115e56d2A05F29eca70",
+        "delegate": "0x4D3aD7E8e591d389B612Fc063f53837E284d3F86",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0xaae023229e81acfdbb4675175a0bc9f945704a9217f5530b8fd8ec22dcce9fbd"
+      },
+      "oracle-member-07": {
+        "address": "0x99Cd2EF33040879D40BBC77Df81863D97f13C64d",
+        "owner": "0x9462A9FfF5646d0b6517D8eac49de49277e89dB9",
+        "delegate": "0x375ABa35EA2011Af97b51bd395494C827d1C39BD",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0xe56a914a089d78f7734cb896e29f532819ac2e8a63bd1a111df997297fe7426a"
+      },
+      "oracle-member-08": {
+        "address": "0xC4f2704273598d51A0ec76A31C12553ec8f5A891",
+        "owner": "0x60D78785B763374bd552F5cE270da77781C6066C",
+        "delegate": "0xC10258969442c7957351A0ddc8194D2685B2a2c2",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0x2bbbaab03b813645a5da96cee20f10449dd26e88f12f4072e43c7621144eb0cb"
+      },
+      "oracle-member-09": {
+        "address": "0x5e8Ed9f10307eD6FA793A347e4D0f407D00B9C6f",
+        "owner": "0x3F7c24Cc2C91E8BEb20498E61b51a696ffb2AbA5",
+        "delegate": "0x2aE828F10DfeE5b4c42f6E61D3d30033D4520753",
+        "cooldown": 172800,
+        "runtimeCodeHash": "0x5eb9788f7b86ec4f846121b1a7374250807579aaef19b2a129d8cf76cdb3e8f6"
+      }
+    }
+  },
   "deployCommit": "e45c4d6fb8120fd29426b8d969c19d8a798ca974",
   "deployer": "0x55Bc991b2edF3DDb4c520B222bE4F378418ff0fA",
   "depositSecurityModule": {
-    "address": "0xfFA96D84dEF2EA035c7AB153D8B991128e3d72fD",
+    "address": "0x39BB5d491e98A44D1bfe8047A737a81E296a63E0",
     "contract": "contracts/0.8.9/DepositSecurityModule.sol",
     "deployTx": "0x21307a2321f167f99de11ccec86d7bdd8233481bbffa493e15c519ca8d662c4f",
     "constructorArgs": [
-      "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
       "0x00000000219ab540356cBB839Cbe05303d7705Fa",
       "0xFdDf38947aFB03C621C71b06C9C70bce73f12999",
       6646,
@@ -432,15 +620,15 @@
     },
     "implementation": {
       "contract": "contracts/0.8.9/LidoLocator.sol",
-      "address": "0x2f8779042EFaEd4c53db2Ce293eB6B3f7096C72d",
+      "address": "0x60E09F1791F1168d0450E4F100616B4a3F95119C",
       "constructorArgs": [
         {
           "accountingOracle": "0x852deD011285fe67063a08005c71a85690503Cee",
-          "depositSecurityModule": "0xfFA96D84dEF2EA035c7AB153D8B991128e3d72fD",
+          "depositSecurityModule": "0x39BB5d491e98A44D1bfe8047A737a81E296a63E0",
           "elRewardsVault": "0x388C818CA8B9251b393131C08a736A67ccB19297",
           "lido": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
-          "oracleReportSanityChecker": "0xf1647c86E6D7959f638DD9CE1d90e2F3C9503129",
-          "postTokenRebaseReceiver": "0x25e35855783bec3E49355a29e110f02Ed8b05ba9",
+          "oracleReportSanityChecker": "0x147f8d3cf3004FAf9Bf94E88B54b6C06De507be9",
+          "postTokenRebaseReceiver": "0xbe05d12Fd10919F1881125006523452F6aFF791b",
           "burner": "0xE76c52750019b80B43E36DF30bf4060EB73F573a",
           "stakingRouter": "0xFdDf38947aFB03C621C71b06C9C70bce73f12999",
           "treasury": "0x3e40D73EB977Dc6a537aF587D48316feE66E9C8c",
@@ -450,13 +638,15 @@
           "oracleDaemonConfig": "0xbf05A929c3D7885a6aeAd833a992dA6E5ac23b09",
           "validatorExitDelayVerifier": "0xbDb567672c867DB533119C2dcD4FB9d8b44EC82f",
           "triggerableWithdrawalsGateway": "0xDC00116a0D3E064427dA2600449cfD2566B3037B",
+          "consolidationGateway": "0x17be979344f2c2cC806229a532D92f8742C10462",
           "accounting": "0x23ED611be0e1a820978875C0122F92260804cdDf",
           "predepositGuarantee": "0xF4bF42c6D6A0E38825785048124DBAD6c9eaaac3",
           "wstETH": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0",
           "vaultHub": "0x1d201BE093d847f6446530Efb0E8Fb426d176709",
           "vaultFactory": "0x02Ca7772FF14a9F6c1a08aF385aA96bb1b34175A",
           "lazyOracle": "0x5DB427080200c235F2Ae8Cd17A7be87921f7AD6c",
-          "operatorGrid": "0xC69685E89Cefc327b43B7234AC646451B27c544d"
+          "operatorGrid": "0xC69685E89Cefc327b43B7234AC646451B27c544d",
+          "topUpGateway": "0x3FC2C71579D80790Aaa3fc7Be8B66ac39dC57374"
         }
       ]
     }
@@ -476,7 +666,7 @@
   },
   "minFirstAllocationStrategy": {
     "contract": "contracts/common/lib/MinFirstAllocationStrategy.sol",
-    "address": "0x7e70De6D1877B3711b2bEDa7BA00013C7142d993",
+    "address": "0x98F1da239a199574A4F7f371fD8fc0a872022c73",
     "constructorArgs": []
   },
   "miniMeTokenFactoryAddress": "0x909d05f384d0663ed4be59863815ab43b4f347ec",
@@ -516,15 +706,31 @@
     }
   },
   "oracleReportSanityChecker": {
-    "address": "0xf1647c86E6D7959f638DD9CE1d90e2F3C9503129",
+    "address": "0x147f8d3cf3004FAf9Bf94E88B54b6C06De507be9",
     "contract": "contracts/0.8.9/sanity_checks/OracleReportSanityChecker.sol",
     "deployTx": "0x700c83996ad7deefda286044280ad86108dfef9c880909bd8e75a3746f7d631c",
     "constructorArgs": [
       "0xC1d0b3DE6792Bf6b4b37EccdcC24e45978Cfd2Eb",
-      "0x1455B96780A93e08abFE41243Db92E2fCbb0141c",
       "0x23ED611be0e1a820978875C0122F92260804cdDf",
       "0x3e40D73EB977Dc6a537aF587D48316feE66E9C8c",
-      ["3600", "1800", "1000", "50", "600", "8", "24", "7680", "750000", "8", "101", "50"]
+      {
+        "annualBalanceIncreaseBPLimit": 1000,
+        "simulatedShareRateDeviationBPLimit": 50,
+        "maxItemsPerExtraDataTransaction": 8,
+        "maxNodeOperatorsPerExtraDataItem": 24,
+        "requestTimestampMargin": 7680,
+        "maxPositiveTokenRebase": 750000,
+        "clBalanceOraclesErrorUpperBPLimit": 50,
+        "exitedEthAmountPerDayLimit": 57600,
+        "appearedEthAmountPerDayLimit": 57600,
+        "maxEffectiveBalanceWeightWCType01": 32,
+        "maxEffectiveBalanceWeightWCType02": 2048,
+        "maxBalanceExitRequestedPerReportInEth": 19200,
+        "externalPendingBalanceCapEth": 300,
+        "consolidationEthAmountPerDayLimit": 93375,
+        "exitedValidatorEthAmountLimit": 32,
+        "maxCLBalanceDecreaseBP": 360
+      }
     ],
     "deployParameters": {
       "churnValidatorsPerDayLimit": 20000,
@@ -567,7 +773,33 @@
   "resealManager": {
     "address": "0x7914b5a1539b97Bd0bbd155757F25FD79A522d24"
   },
-  "scratchDeployGasUsed": "65129226",
+  "scratchDeployGasUsed": "127488213",
+  "sm:CM": {
+    "proxy": {
+      "address": "0xDa5F930cE326EB5205085D66c72A4E79d60cB8C1",
+      "contract": "external:staking-modules/src/CuratedModule.sol:CuratedModule",
+      "constructorArgs": []
+    }
+  },
+  "sm:CSM": {
+    "proxy": {
+      "address": "0xdA7dE2ECdDfccC6c3AF10108Db212ACBBf9EA83F",
+      "contract": "external:staking-modules/src/CSModule.sol:CSModule",
+      "constructorArgs": []
+    },
+    "gateSeal": {
+      "address": "0xE1686C2E90eb41a48356c1cC7FaA17629af3ADB3",
+      "factoryAddress": "0x6c82877cac5a7a739f16ca0a89c0a328b8764a24",
+      "sealDuration": 950400,
+      "expiryTimestamp": 1789648283,
+      "sealingCommittee": "0xC52fC3081123073078698F1EAc2f1Dc7Bd71880f"
+    }
+  },
+  "srLib": {
+    "contract": "contracts/0.8.25/sr/SRLib.sol",
+    "address": "0xc0be9942Fd8f54aB126A5F0Ba649A90049ccad14",
+    "constructorArgs": []
+  },
   "stakingRouter": {
     "proxy": {
       "address": "0xFdDf38947aFB03C621C71b06C9C70bce73f12999",
@@ -580,9 +812,15 @@
       ]
     },
     "implementation": {
-      "contract": "contracts/0.8.9/StakingRouter.sol",
-      "address": "0x226f9265CBC37231882b7409658C18bB7738173A",
-      "constructorArgs": ["0x00000000219ab540356cBB839Cbe05303d7705Fa"]
+      "contract": "contracts/0.8.25/sr/StakingRouter.sol",
+      "address": "0xDD76927045435C7605cf6f5F978cfb8CABDb5F80",
+      "constructorArgs": [
+        "0x00000000219ab540356cBB839Cbe05303d7705Fa",
+        "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
+        "0xC1d0b3DE6792Bf6b4b37EccdcC24e45978Cfd2Eb",
+        "32000000000000000000",
+        "2048000000000000000000"
+      ]
     }
   },
   "stakingVaultBeacon": {
@@ -606,15 +844,37 @@
     "constructorArgs": ["0x00000000219ab540356cBB839Cbe05303d7705Fa"]
   },
   "tokenRebaseNotifier": {
-    "address": "0xe6793B9e4FbA7DE0ee833F9D02bba7DB5EB27823",
+    "address": "0xbe05d12Fd10919F1881125006523452F6aFF791b",
     "contract": "contracts/0.8.9/TokenRateNotifier.sol",
-    "deployTx": "0xcbffe641fe89657368a79e7482e90ec8517b4ac6f27ad6301f52d0e9db97887d",
-    "constructorArgs": ["0xBb01c09DE4Bf967AbaB418450c3e18Df46358322", "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"]
+    "deployTx": "0xa031ffa7509f7c253704915e3af973ae54057c53fb5086023792f961da52babc",
+    "constructorArgs": ["0x3e40D73EB977Dc6a537aF587D48316feE66E9C8c", "0x23ED611be0e1a820978875C0122F92260804cdDf"]
   },
   "tokenRebaseNotifierV3": {
     "contract": "contracts/0.8.9/TokenRateNotifier.sol",
     "address": "0x25e35855783bec3E49355a29e110f02Ed8b05ba9",
     "constructorArgs": ["0xf738A2C7d69694B618dbB547C1c5A152D7958f06", "0x23ED611be0e1a820978875C0122F92260804cdDf"]
+  },
+  "topUpGateway": {
+    "proxy": {
+      "contract": "contracts/0.8.9/proxy/OssifiableProxy.sol",
+      "address": "0x3FC2C71579D80790Aaa3fc7Be8B66ac39dC57374",
+      "constructorArgs": [
+        "0xb08dBc68C521cD7A4318dc4C807a42bEB20f1106",
+        "0x3e40D73EB977Dc6a537aF587D48316feE66E9C8c",
+        "0x45ff4c8000000000000000000000000057cc953d3d27e7e8bad04566bfd4cd416c3b08550000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004b0000000000000000000000000000000000000000000000000000000000000258000000000000000000000000000000000000000000000000000001dc8bce83800000000000000000000000000000000000000000000000000000000077359400"
+      ]
+    },
+    "implementation": {
+      "contract": "contracts/0.8.25/TopUpGateway.sol",
+      "address": "0xb08dBc68C521cD7A4318dc4C807a42bEB20f1106",
+      "constructorArgs": [
+        "0xC1d0b3DE6792Bf6b4b37EccdcC24e45978Cfd2Eb",
+        "0x0000000000000000000000000000000000000000000000000096000000000028",
+        "0x0000000000000000000000000000000000000000000000000096000000000028",
+        0,
+        32
+      ]
+    }
   },
   "triggerableWithdrawalsGateway": {
     "contract": "contracts/0.8.9/TriggerableWithdrawalsGateway.sol",
@@ -625,6 +885,225 @@
       11200,
       1,
       48
+    ]
+  },
+  "upgradeConfig": {
+    "contract": "contracts/upgrade/UpgradeConfig.sol",
+    "address": "0xf94e7A95C559728AcA33bFa7136Ea5De40B0338E",
+    "constructorArgs": [
+      {
+        "locator": "0xC1d0b3DE6792Bf6b4b37EccdcC24e45978Cfd2Eb",
+        "agent": "0x3e40D73EB977Dc6a537aF587D48316feE66E9C8c",
+        "voting": "0x2e59A20f205bB85a89C53f1936454680651E618e",
+        "dualGovernance": "0xC1db28B3301331277e307FDCfF8DE28242A4486E",
+        "easyTrack": "0xF0211b7660680B49De1A7E9f25C65660F0a13Fea",
+        "circuitBreaker": "0x6019CB557978296BA3C08a7B73225C0975DFB2F7",
+        "circuitBreakerCommittee": "0x8772E3a2D86B9347A2688f9bc1808A6d8917760C",
+        "newFactories": {
+          "UpdateStakingModuleShareLimits": "0x0C6703F1d8D9DdfB6c6e5F57b4f7432a6500D6D8",
+          "AllowConsolidationPair": "0x29e23B1EF0c9fffAc8330F9abaCebDDD827E4b5C",
+          "SetMerkleGateTreeForCSM": "0xf3ec30B86c3dC1b8a1C754D885F9bE3160e15B4c",
+          "ReportWithdrawalsForSlashedValidatorsForCSM": "0xE330516a03bDdEBA4209b5591112f1aa3dd90F0A",
+          "SettleGeneralDelayedPenaltyForCSM": "0xB71755bE764abB4Ce26cb4dADf056Be57fB8880F",
+          "SetMerkleGateTreeForCM": "0xa121667D1780a1D54EAEd67AE17ee13d0f872D60",
+          "ReportWithdrawalsForSlashedValidatorsForCM": "0x71862Abd99819597670007bb992A7a7562fE50f2",
+          "SettleGeneralDelayedPenaltyForCM": "0xfffEFC16231eDC6Dc9C93e364ff4D4E3f787f416",
+          "CreateOrUpdateOperatorGroupForCM": "0x2fC78638b77381e9D040163Bd6EB1cac967bDBdF"
+        },
+        "oldFactories": {
+          "CSMSettleElStealingPenalty": "0xF6B6E7997338C48Ea3a8BCfa4BB64a315fDa76f4",
+          "CSMSetVettedGateTree": "0xBc5642bDD6F2a54b01A75605aAe9143525D97308"
+        },
+        "coreUpgrade": {
+          "newLocatorImpl": "0x0360002bf51DCae1c0267aE0AFDaBacAF7De686b",
+          "newLidoImpl": "0x028271E30a695c0527A0C50cA30603feD004cDb0",
+          "newAccountingImpl": "0x3aa937Ac2ab89CDd363EdC6b5A4d4A42dF5bc043",
+          "newAccountingOracleImpl": "0xe4f03D1107d1905B6F2A28FCb6Af221E0CE19136",
+          "newStakingRouterImpl": "0xDD76927045435C7605cf6f5F978cfb8CABDb5F80",
+          "newWithdrawalVaultImpl": "0xfB4521BD151BFB45DB6045D2d07e58e0f597e340",
+          "newValidatorsExitBusOracleImpl": "0x2C3386b39db89eef0F362A3BE0C05a6811E809E3",
+          "consolidationBusImpl": "0xFfDe8Acab9D7037f29198Ad03ad6d05bac8B0a2E",
+          "consolidationMigratorImpl": "0x6Fb4c152F092373dD71f0C07C83c1E77406599aB",
+          "topUpGatewayImpl": "0xb08dBc68C521cD7A4318dc4C807a42bEB20f1106",
+          "topUpGatewayDepositor": "0xF82aC5937A20dC862F9bc0668779031E06000f17",
+          "twMaxExitRequestsLimit": 250,
+          "twExitsPerFrame": 1,
+          "twFrameDurationInSec": 240,
+          "aoConsensusVersion": 6,
+          "veboMaxValidatorsPerReport": 600,
+          "veboMaxExitBalanceEth": 358400,
+          "veboBalancePerFrameEth": 32,
+          "veboFrameDurationInSec": 48,
+          "veboConsensusVersion": 5,
+          "consolidationBus": "0xd907CE33B4Be423823d1CFFe80BD147E8b8554C8",
+          "consolidationMigrator": "0x9Dc70b5A4f4F5E4AF9058C983D560564F031f1D7",
+          "consolidationCommittee": "0x2570e0b22AD904501dfB0d49575991ACB801dD91",
+          "lidoDepositsReserveTarget": "1500000000000000000000",
+          "maxTopUpPerBlockGwei": 3200000000000
+        },
+        "csmUpgrade": {
+          "csmProxy": "0xdA7dE2ECdDfccC6c3AF10108Db212ACBBf9EA83F",
+          "csmImpl": "0x63992a86f009fcC796a8369feEfB68880aef4e3a",
+          "vettedGateProxy": "0xB314D4A76C457c93150d308787939063F4Cc67E0",
+          "identifiedDVTClusterGate": "0xa12760721A72A7199aB38059DA6690b9Cd4ed7B8",
+          "identifiedDVTClusterCurveSetup": "0x711985E069f4d702e0457C0dACAde3D3894Ce4E3",
+          "identifiedDVTClusterBondCurveId": 3,
+          "parametersRegistryImpl": "0x107d287F178cD54792614d7D63C47D8242240BeD",
+          "feeOracleImpl": "0xecE6e0Cde61078F76b66Ef0C338a6875E5D01F79",
+          "feeOracleConsensusVersion": 4,
+          "vettedGateImpl": "0x66ADb8b3F58d3DFdF6bAdB595E41f19e947E5c14",
+          "accountingImpl": "0xe768572cc5aE5C698345C59288d871a949Ea8bd3",
+          "feeDistributorImpl": "0x936da7cDB7eed1084d294E23eA1d7Ad72DCcfE0E",
+          "exitPenaltiesImpl": "0xA5b9e96E951089E629Ab0834AEaF242a81394EA0",
+          "strikesImpl": "0xd25E7C3923d2e68c325980b0e15eD20d62B2691F",
+          "oldPermissionlessGate": "0xcF33a38111d0B1246A3F38a838fb41D626B454f0",
+          "oldVerifier": "0xdC5FE1782B6943f318E05230d688713a560063DC",
+          "newVerifier": "0xfce7aB839e55de77730716D05b3553e45ab3A5Ba",
+          "newPermissionlessGate": "0xb8cd8F059Ad7a5dB8CAfDe34aAb007317F7156C8",
+          "newEjector": "0x610B517D380f287c239C93F8eF6FfBd567AA4bA5",
+          "csmCommittee": "0xC52fC3081123073078698F1EAc2f1Dc7Bd71880f"
+        },
+        "curatedModule": {
+          "module": "0xDa5F930cE326EB5205085D66c72A4E79d60cB8C1",
+          "curatedGates": [
+            "0x6093EFA6B5E2FF3be54d1c895c9deA932805c49F",
+            "0x8c002c6eE10cf8adb78D1F9EB2e134FdaF8A7C1a",
+            "0x207798e6fD1aa7Ee8a63782A64c959cD6727b78C",
+            "0xeF273Ca4A21Ba7B414Ae3C9f9b443038cb133F72",
+            "0x3BbBb175f7F07954DE00052b20E1c5572223F24D",
+            "0x86A8d4E0db5938D21d98047544668FCCB1A9ADc8",
+            "0x773933F9db8964A17d62fb808f2EC7A2de4247CC"
+          ],
+          "verifier": "0xC392F457960f1B13Ebaf1aa6C065479dD507E1E3",
+          "circuitBreakerPauser": "0x2570e0b22AD904501dfB0d49575991ACB801dD91",
+          "moduleName": "curated-onchain-v2",
+          "stakeShareLimit": 10000,
+          "priorityExitShareThreshold": 10000,
+          "stakingModuleFee": 400,
+          "treasuryFee": 600,
+          "maxDepositsPerBlock": 100,
+          "minDepositBlockDistance": 75,
+          "feeOracleConsensusVersion": 4,
+          "hashConsensusInitialEpoch": 467564
+        }
+      }
+    ]
+  },
+  "upgradeTemplate": {
+    "contract": "contracts/upgrade/UpgradeTemplate.sol",
+    "address": "0xD92b6303Ba39297Cb69a3a17A88b47586A6af14C",
+    "constructorArgs": [
+      {
+        "locator": "0xC1d0b3DE6792Bf6b4b37EccdcC24e45978Cfd2Eb",
+        "agent": "0x3e40D73EB977Dc6a537aF587D48316feE66E9C8c",
+        "voting": "0x2e59A20f205bB85a89C53f1936454680651E618e",
+        "dualGovernance": "0xC1db28B3301331277e307FDCfF8DE28242A4486E",
+        "easyTrack": "0xF0211b7660680B49De1A7E9f25C65660F0a13Fea",
+        "circuitBreaker": "0x6019CB557978296BA3C08a7B73225C0975DFB2F7",
+        "circuitBreakerCommittee": "0x8772E3a2D86B9347A2688f9bc1808A6d8917760C",
+        "newFactories": {
+          "UpdateStakingModuleShareLimits": "0x0C6703F1d8D9DdfB6c6e5F57b4f7432a6500D6D8",
+          "AllowConsolidationPair": "0x29e23B1EF0c9fffAc8330F9abaCebDDD827E4b5C",
+          "SetMerkleGateTreeForCSM": "0xf3ec30B86c3dC1b8a1C754D885F9bE3160e15B4c",
+          "ReportWithdrawalsForSlashedValidatorsForCSM": "0xE330516a03bDdEBA4209b5591112f1aa3dd90F0A",
+          "SettleGeneralDelayedPenaltyForCSM": "0xB71755bE764abB4Ce26cb4dADf056Be57fB8880F",
+          "SetMerkleGateTreeForCM": "0xa121667D1780a1D54EAEd67AE17ee13d0f872D60",
+          "ReportWithdrawalsForSlashedValidatorsForCM": "0x71862Abd99819597670007bb992A7a7562fE50f2",
+          "SettleGeneralDelayedPenaltyForCM": "0xfffEFC16231eDC6Dc9C93e364ff4D4E3f787f416",
+          "CreateOrUpdateOperatorGroupForCM": "0x2fC78638b77381e9D040163Bd6EB1cac967bDBdF"
+        },
+        "oldFactories": {
+          "CSMSettleElStealingPenalty": "0xF6B6E7997338C48Ea3a8BCfa4BB64a315fDa76f4",
+          "CSMSetVettedGateTree": "0xBc5642bDD6F2a54b01A75605aAe9143525D97308"
+        },
+        "coreUpgrade": {
+          "newLocatorImpl": "0x0360002bf51DCae1c0267aE0AFDaBacAF7De686b",
+          "newLidoImpl": "0x028271E30a695c0527A0C50cA30603feD004cDb0",
+          "newAccountingImpl": "0x3aa937Ac2ab89CDd363EdC6b5A4d4A42dF5bc043",
+          "newAccountingOracleImpl": "0xe4f03D1107d1905B6F2A28FCb6Af221E0CE19136",
+          "newStakingRouterImpl": "0xDD76927045435C7605cf6f5F978cfb8CABDb5F80",
+          "newWithdrawalVaultImpl": "0xfB4521BD151BFB45DB6045D2d07e58e0f597e340",
+          "newValidatorsExitBusOracleImpl": "0x2C3386b39db89eef0F362A3BE0C05a6811E809E3",
+          "consolidationBusImpl": "0xFfDe8Acab9D7037f29198Ad03ad6d05bac8B0a2E",
+          "consolidationMigratorImpl": "0x6Fb4c152F092373dD71f0C07C83c1E77406599aB",
+          "topUpGatewayImpl": "0xb08dBc68C521cD7A4318dc4C807a42bEB20f1106",
+          "topUpGatewayDepositor": "0xF82aC5937A20dC862F9bc0668779031E06000f17",
+          "twMaxExitRequestsLimit": 250,
+          "twExitsPerFrame": 1,
+          "twFrameDurationInSec": 240,
+          "aoConsensusVersion": 6,
+          "veboMaxValidatorsPerReport": 600,
+          "veboMaxExitBalanceEth": 358400,
+          "veboBalancePerFrameEth": 32,
+          "veboFrameDurationInSec": 48,
+          "veboConsensusVersion": 5,
+          "consolidationBus": "0xd907CE33B4Be423823d1CFFe80BD147E8b8554C8",
+          "consolidationMigrator": "0x9Dc70b5A4f4F5E4AF9058C983D560564F031f1D7",
+          "consolidationCommittee": "0x2570e0b22AD904501dfB0d49575991ACB801dD91",
+          "lidoDepositsReserveTarget": "1500000000000000000000",
+          "maxTopUpPerBlockGwei": 3200000000000
+        },
+        "csmUpgrade": {
+          "csmProxy": "0xdA7dE2ECdDfccC6c3AF10108Db212ACBBf9EA83F",
+          "csmImpl": "0x63992a86f009fcC796a8369feEfB68880aef4e3a",
+          "vettedGateProxy": "0xB314D4A76C457c93150d308787939063F4Cc67E0",
+          "identifiedDVTClusterGate": "0xa12760721A72A7199aB38059DA6690b9Cd4ed7B8",
+          "identifiedDVTClusterCurveSetup": "0x711985E069f4d702e0457C0dACAde3D3894Ce4E3",
+          "identifiedDVTClusterBondCurveId": 3,
+          "parametersRegistryImpl": "0x107d287F178cD54792614d7D63C47D8242240BeD",
+          "feeOracleImpl": "0xecE6e0Cde61078F76b66Ef0C338a6875E5D01F79",
+          "feeOracleConsensusVersion": 4,
+          "vettedGateImpl": "0x66ADb8b3F58d3DFdF6bAdB595E41f19e947E5c14",
+          "accountingImpl": "0xe768572cc5aE5C698345C59288d871a949Ea8bd3",
+          "feeDistributorImpl": "0x936da7cDB7eed1084d294E23eA1d7Ad72DCcfE0E",
+          "exitPenaltiesImpl": "0xA5b9e96E951089E629Ab0834AEaF242a81394EA0",
+          "strikesImpl": "0xd25E7C3923d2e68c325980b0e15eD20d62B2691F",
+          "oldPermissionlessGate": "0xcF33a38111d0B1246A3F38a838fb41D626B454f0",
+          "oldVerifier": "0xdC5FE1782B6943f318E05230d688713a560063DC",
+          "newVerifier": "0xfce7aB839e55de77730716D05b3553e45ab3A5Ba",
+          "newPermissionlessGate": "0xb8cd8F059Ad7a5dB8CAfDe34aAb007317F7156C8",
+          "newEjector": "0x610B517D380f287c239C93F8eF6FfBd567AA4bA5",
+          "csmCommittee": "0xC52fC3081123073078698F1EAc2f1Dc7Bd71880f"
+        },
+        "curatedModule": {
+          "module": "0xDa5F930cE326EB5205085D66c72A4E79d60cB8C1",
+          "curatedGates": [
+            "0x6093EFA6B5E2FF3be54d1c895c9deA932805c49F",
+            "0x8c002c6eE10cf8adb78D1F9EB2e134FdaF8A7C1a",
+            "0x207798e6fD1aa7Ee8a63782A64c959cD6727b78C",
+            "0xeF273Ca4A21Ba7B414Ae3C9f9b443038cb133F72",
+            "0x3BbBb175f7F07954DE00052b20E1c5572223F24D",
+            "0x86A8d4E0db5938D21d98047544668FCCB1A9ADc8",
+            "0x773933F9db8964A17d62fb808f2EC7A2de4247CC"
+          ],
+          "verifier": "0xC392F457960f1B13Ebaf1aa6C065479dD507E1E3",
+          "circuitBreakerPauser": "0x2570e0b22AD904501dfB0d49575991ACB801dD91",
+          "moduleName": "curated-onchain-v2",
+          "stakeShareLimit": 10000,
+          "priorityExitShareThreshold": 10000,
+          "stakingModuleFee": 400,
+          "treasuryFee": 600,
+          "maxDepositsPerBlock": 100,
+          "minDepositBlockDistance": 75,
+          "feeOracleConsensusVersion": 4,
+          "hashConsensusInitialEpoch": 467564
+        }
+      },
+      1786147199
+    ]
+  },
+  "upgradeTemporaryAdmin": {
+    "contract": "contracts/upgrade/UpgradeTemporaryAdmin.sol",
+    "address": "0x57Cc953D3d27E7E8bAd04566bfd4Cd416c3B0855",
+    "constructorArgs": ["0x3e40D73EB977Dc6a537aF587D48316feE66E9C8c"]
+  },
+  "upgradeVoteScript": {
+    "contract": "contracts/upgrade/UpgradeVoteScript.sol",
+    "address": "0xE6530830A2cf90773cB232748b2c674c27b6E0CA",
+    "constructorArgs": [
+      {
+        "upgradeTemplate": "0xD92b6303Ba39297Cb69a3a17A88b47586A6af14C"
+      }
     ]
   },
   "v3Template": {
@@ -720,7 +1199,7 @@
     },
     "implementation": {
       "contract": "contracts/0.8.9/oracle/ValidatorsExitBusOracle.sol",
-      "address": "0x905A211eD6830Cfc95643f0bE2ff64E7f3bf9b94",
+      "address": "0x2C3386b39db89eef0F362A3BE0C05a6811E809E3",
       "constructorArgs": [12, 1606824023, "0xC1d0b3DE6792Bf6b4b37EccdcC24e45978Cfd2Eb"]
     }
   },
@@ -842,11 +1321,14 @@
     },
     "implementation": {
       "contract": "contracts/0.8.9/WithdrawalVault.sol",
-      "address": "0x7D2BAa6094E1C4B60Da4cbAF4A77C3f4694fD53D",
+      "address": "0xfB4521BD151BFB45DB6045D2d07e58e0f597e340",
       "constructorArgs": [
         "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
         "0x3e40D73EB977Dc6a537aF587D48316feE66E9C8c",
-        "0xDC00116a0D3E064427dA2600449cfD2566B3037B"
+        "0xDC00116a0D3E064427dA2600449cfD2566B3037B",
+        "0x17be979344f2c2cC806229a532D92f8742C10462",
+        "0x00000961Ef480Eb55e80D19ad83579A64c007002",
+        "0x0000BBdDc7CE488642fb579F8B00f3a590007251"
       ]
     }
   },
